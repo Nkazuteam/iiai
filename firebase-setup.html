@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase セットアップツール</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .step {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .step h2 {
+            color: #4CAF50;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .step p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        
+        .step ol {
+            margin-left: 20px;
+            color: #666;
+        }
+        
+        .step li {
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            margin-top: 10px;
+        }
+        
+        textarea {
+            height: 200px;
+            resize: vertical;
+        }
+        
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #45a049;
+        }
+        
+        .output {
+            background: #263238;
+            color: #aed581;
+            padding: 20px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin-top: 15px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border-color: #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+        
+        .copy-btn {
+            background: #2196F3;
+            font-size: 14px;
+            padding: 8px 20px;
+        }
+        
+        .copy-btn:hover {
+            background: #1976d2;
+        }
+        
+        a {
+            color: #2196F3;
+            text-decoration: none;
+        }
+        
+        a:hover {
+            text-decoration: underline;
+        }
+        
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Debate Battle Arena - Firebase セットアップ</h1>
+        
+        <div class="warning">
+            <strong>⚠️ クイックスタート:</strong> セットアップをスキップして、すぐにプレイしたい場合は
+            <a href="index.html">こちら</a>をクリック。デモ用のFirebaseプロジェクトを使用します（データは定期的に削除されます）。
+        </div>
+        
+        <div class="step">
+            <h2>ステップ 1: Firebaseプロジェクトの作成</h2>
+            <ol>
+                <li><a href="https://console.firebase.google.com/" target="_blank">Firebase Console</a>を開く</li>
+                <li>「プロジェクトを作成」をクリック</li>
+                <li>プロジェクト名を入力（例: debate-arena）</li>
+                <li>Googleアナリティクスは「今は設定しない」でOK</li>
+                <li>「プロジェクトを作成」をクリック</li>
+            </ol>
+        </div>
+        
+        <div class="step">
+            <h2>ステップ 2: Realtime Databaseの有効化</h2>
+            <ol>
+                <li>左メニューから「構築」→「Realtime Database」を選択</li>
+                <li>「データベースを作成」をクリック</li>
+                <li>ロケーションは「United States (us-central1)」または最寄りを選択</li>
+                <li>「テストモードで開始」を選択（30日間有効）</li>
+                <li>「有効にする」をクリック</li>
+            </ol>
+        </div>
+        
+        <div class="step">
+            <h2>ステップ 3: ウェブアプリの追加</h2>
+            <ol>
+                <li>プロジェクトの概要ページで「</> (ウェブ)」アイコンをクリック</li>
+                <li>アプリのニックネーム「Debate Arena」を入力</li>
+                <li>「アプリを登録」をクリック</li>
+                <li>表示される設定をコピー：</li>
+            </ol>
+            <textarea id="configInput" placeholder="const firebaseConfig = {
+  apiKey: &quot;...&quot;,
+  authDomain: &quot;...&quot;,
+  databaseURL: &quot;...&quot;,
+  projectId: &quot;...&quot;,
+  storageBucket: &quot;...&quot;,
+  messagingSenderId: &quot;...&quot;,
+  appId: &quot;...&quot;
+};"></textarea>
+            <button onclick="generateConfig()">設定ファイルを生成</button>
+        </div>
+        
+        <div id="output" style="display: none;">
+            <div class="step">
+                <h2>生成された firebase-config.js</h2>
+                <p>以下の内容を <code>firebase-config.js</code> ファイルに上書き保存してください：</p>
+                <div class="output" id="generatedConfig"></div>
+                <button class="copy-btn" onclick="copyConfig()">コピー</button>
+            </div>
+            
+            <div class="success">
+                <h3>✅ セットアップ完了！</h3>
+                <p>1. 上記の内容を <code>firebase-config.js</code> に保存</p>
+                <p>2. すべてのファイルをGitHubにアップロード</p>
+                <p>3. GitHub Pagesを有効化</p>
+                <p>4. <a href="index.html">ゲームを開始</a></p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function generateConfig() {
+            const input = document.getElementById('configInput').value.trim();
+            
+            if (!input || !input.includes('firebaseConfig')) {
+                alert('Firebaseの設定を貼り付けてください');
+                return;
+            }
+            
+            // Extract the config object
+            let configMatch = input.match(/const firebaseConfig = ({[\s\S]*?});/);
+            if (!configMatch) {
+                configMatch = input.match(/({[\s\S]*?});?$/);
+            }
+            
+            if (!configMatch) {
+                alert('設定の形式が正しくありません');
+                return;
+            }
+            
+            const configStr = configMatch[1] || configMatch[0];
+            
+            const output = `// Firebase configuration
+// Auto-generated from firebase-setup.html
+// Generated on: ${new Date().toLocaleString('ja-JP')}
+
+const firebaseConfig = ${configStr};
+
+// Initialize Firebase
+let database = null;
+let firebaseEnabled = false;
+
+try {
+    firebase.initializeApp(firebaseConfig);
+    database = firebase.database();
+    firebaseEnabled = true;
+    console.log("Firebase initialized successfully");
+} catch (error) {
+    console.error("Firebase initialization error:", error);
+    console.warn("The app will run in local-only mode (single device only).");
+}`;
+            
+            document.getElementById('generatedConfig').textContent = output;
+            document.getElementById('output').style.display = 'block';
+        }
+        
+        function copyConfig() {
+            const config = document.getElementById('generatedConfig').textContent;
+            navigator.clipboard.writeText(config).then(() => {
+                alert('設定をコピーしました！');
+            }).catch(() => {
+                alert('コピーに失敗しました。手動でコピーしてください。');
+            });
+        }
+    </script>
+</body>
+</html>

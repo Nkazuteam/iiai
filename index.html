@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debate Battle Arena - Multiplayer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <header class="app-header">
+            <h1>Debate Battle Arena</h1>
+            <div id="roomInfo" style="display: none;">
+                <span>ルームコード: <strong id="roomCodeDisplay"></strong></span>
+            </div>
+        </header>
+
+        <main>
+            <!-- API Key Input Screen -->
+            <div id="apiKeyScreen" class="screen">
+                <div class="card">
+                    <h2>OpenAI API Key入力</h2>
+                    <p>ChatGPTを審判として使用するためにAPIキーが必要です</p>
+                    <div class="room-code-show">
+                        ルームコード: <span id="apiRoomCode"></span>
+                    </div>
+                    <form id="apiKeyForm">
+                        <input type="password" id="apiKeyInput" placeholder="sk-..." required>
+                        <button type="submit">APIキーを設定してゲーム開始</button>
+                    </form>
+                    <div class="info-box warning">
+                        <p>⚠️ <strong>重要な注意事項:</strong></p>
+                        <p>• このAPIキーはルーム内の全プレイヤーと共有されます</p>
+                        <p>• 信頼できる友人とのみプレイしてください</p>
+                        <p>• ゲーム後はOpenAIダッシュボードでキーの使用状況を確認してください</p>
+                        <p>• 不安な場合は、一時的なAPIキーを作成することをお勧めします</p>
+                    </div>
+                    <div class="waiting-message">
+                        <p>他のプレイヤーがAPIキーを入力するのを待っています...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Room Selection Screen -->
+            <div id="roomScreen" class="screen active">
+                <div class="card">
+                    <h2>ルーム選択</h2>
+                    <div class="room-options">
+                        <button id="createRoomBtn" class="big-btn">新しいルームを作成</button>
+                        <div class="divider">または</div>
+                        <form id="joinRoomForm">
+                            <input type="text" id="roomCodeInput" placeholder="ルームコードを入力" maxlength="6" style="text-transform: uppercase;">
+                            <button type="submit">ルームに参加</button>
+                        </form>
+                    </div>
+                    <div class="info-box">
+                        <p>ℹ️ ルームを作成した人がOpenAI APIキーを入力します</p>
+                        <p>参加者は自動的に共有されたAPIキーを使用します</p>
+                    </div>
+                    <div id="firebaseWarning" class="info-box warning" style="display: none;">
+                        <p>⚠️ Firebaseが設定されていません</p>
+                        <p>ローカルモードで動作します（同一デバイスのみ）</p>
+                        <p>マルチプレイヤー機能を使用するには、firebase-config.jsを設定してください</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Selection Screen -->
+            <div id="teamScreen" class="screen">
+                <div class="card">
+                    <h2>チーム選択</h2>
+                    <div class="room-code-show">
+                        ルームコード: <span id="currentRoomCode"></span>
+                    </div>
+                    <form id="teamForm">
+                        <input type="text" id="playerName" placeholder="名前を入力" maxlength="20" required>
+                        <div class="team-selection">
+                            <label>チームを選択:</label>
+                            <div class="team-buttons">
+                                <button type="button" class="team-btn red selected" data-team="red">
+                                    チーム赤
+                                </button>
+                                <button type="button" class="team-btn blue" data-team="blue">
+                                    チーム青
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit">参加</button>
+                    </form>
+                    
+                    <div class="waiting-players">
+                        <h3>待機中のプレイヤー</h3>
+                        <div class="teams-display">
+                            <div class="team red">
+                                <h4>チーム赤</h4>
+                                <ul id="waitingRedTeam"></ul>
+                            </div>
+                            <div class="team blue">
+                                <h4>チーム青</h4>
+                                <ul id="waitingBlueTeam"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic Selection Screen -->
+            <div id="topicScreen" class="screen">
+                <div class="card">
+                    <div class="teams-display">
+                        <div class="team red">
+                            <h4>チーム赤</h4>
+                            <ul id="redTeamList"></ul>
+                        </div>
+                        <div class="team blue">
+                            <h4>チーム青</h4>
+                            <ul id="blueTeamList"></ul>
+                        </div>
+                    </div>
+
+                    <h2>お題選択</h2>
+                    <div id="timer" class="timer"></div>
+                    
+                    <form id="topicForm" class="topic-form">
+                        <input type="text" id="topicInput" placeholder="ディベートのお題を提案..." maxlength="100">
+                        <button type="submit">提案</button>
+                    </form>
+
+                    <div class="topics-list">
+                        <h3>提案されたお題</h3>
+                        <ul id="topicsList"></ul>
+                    </div>
+
+                    <button id="skipBtn" class="skip-btn">投票をスキップ (<span id="skipCount">0</span>/<span id="totalPlayers">0</span>)</button>
+                </div>
+            </div>
+
+            <!-- Debate Arena Screen -->
+            <div id="debateScreen" class="screen">
+                <div class="card">
+                    <div class="topic-display">
+                        <h2>ディベートのお題</h2>
+                        <p id="currentTopic" class="topic-text"></p>
+                    </div>
+
+                    <div class="battle-status">
+                        <div class="team-status red">
+                            <h3>チーム赤</h3>
+                            <div class="life-bar-container">
+                                <div id="redLifeBar" class="life-bar" style="width: 100%;"></div>
+                                <span class="life-text"><span id="redLife">100</span>/100</span>
+                            </div>
+                        </div>
+
+                        <div class="vs-indicator">VS</div>
+
+                        <div class="team-status blue">
+                            <h3>チーム青</h3>
+                            <div class="life-bar-container">
+                                <div id="blueLifeBar" class="life-bar" style="width: 100%;"></div>
+                                <span class="life-text"><span id="blueLife">100</span>/100</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="turn-indicator">
+                        <h3>現在のターン: <span id="currentTurn">チーム赤</span></h3>
+                        <p id="yourTurn" class="your-turn" style="display: none;">あなたのターンです！</p>
+                    </div>
+
+                    <div class="debate-messages">
+                        <h3>ディベート履歴</h3>
+                        <div id="messagesContainer" class="messages-container">
+                            <p class="no-messages">まだ議論が始まっていません</p>
+                        </div>
+                    </div>
+
+                    <form id="debateForm" class="message-input-form">
+                        <textarea id="debateInput" placeholder="あなたの主張を入力..." maxlength="500" rows="3"></textarea>
+                        <button type="submit" id="sendBtn">主張を送信</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Game Over Screen -->
+            <div id="gameOverScreen" class="screen">
+                <div class="card">
+                    <h2>ゲーム終了！</h2>
+                    <h1 id="winnerText"></h1>
+                    <button id="newGameBtn">新しいゲーム</button>
+                    <button id="returnToRoomBtn">ルームに戻る</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    
+    <!-- Firebase Configuration -->
+    <script src="firebase-config.js"></script>
+    
+    <!-- Main Game Script -->
+    <script src="multiplayer.js"></script>
+</body>
+</html>
